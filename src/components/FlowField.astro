@@ -419,7 +419,9 @@
         refWidth = window.innerWidth;
         refHeight = Math.max(window.innerHeight, 1);
       }
-      if (reduce) renderer.render(scene, camera);
+      // Resizing wipes the buffer after this frame's draw, so redraw or it
+      // paints black. In-app browsers resize on every toolbar-collapse step.
+      renderer.render(scene, camera);
     });
     ro.observe(host);
 
