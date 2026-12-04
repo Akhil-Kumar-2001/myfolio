@@ -53,7 +53,7 @@ const ogImage = new URL("/og-image.png", Astro.site).href;
         }
         document.documentElement.dataset.theme = t;
         if (t === "light") {
-          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f3f1ea");
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f5f4ef");
         }
       })();
     </script>
@@ -127,6 +127,14 @@ const ogImage = new URL("/og-image.png", Astro.site).href;
     position: relative;
     z-index: 1; /* Above the fixed backdrop. */
     padding-block: 2rem 3rem;
+  }
+
+  /* On the content column, like every section above it. At the shell edge it
+     lined up with nothing: left of the column and of the section labels. */
+  @media (min-width: 56rem) {
+    .foot .shell {
+      padding-left: calc(var(--gutter) + var(--rail) + 2.5rem);
+    }
   }
 
   /* .rail is kept because the scramble targets .foot .rail, but its

@@ -14,8 +14,9 @@
   --raised: #1d2024;
   --text: #e7e5df;
   --soft: #8a8b85;
-  /* 4.75:1 on --bg. Was #7b7d77, 4.31:1, under AA for the 13px metadata. */
-  --faint: #82847e;
+  /* 4.6:1 where a backdrop wisp crosses the text column (5.1:1 on flat --bg).
+     #82847e measured 4.3:1 there, under AA for the 13px metadata. */
+  --faint: #878983;
   --rule: #2a2d31;
   --accent: #86a94e;
   --bone: #d9cba3;
@@ -39,19 +40,30 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Every text token clears 4.5:1 on --bg. The dark moss and bone would not
-   (2.4:1 and 1.4:1 on paper), so both have their own light values. */
+/* Paper is designed, not dark inverted. Dark mode gets depth from lighter
+   surfaces and reads comfortably in mid-grey; paper needs the opposite: dark
+   reading text, solid surfaces with an edge and a shadow, and hairlines strong
+   enough to hold the structure. Ratios are against --bg. */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f3f1ea;
-  --raised: #e9e6dc;
-  --text: #1b1d20;
-  --soft: #565853;
-  --faint: #676963;
-  --rule: #d9d5c9;
-  --accent: #4f6b22;
-  --bone: #7a5a12;
+  --bg: #f5f4ef;
+  --raised: #ebe9e1;
+  --text: #17191c; /* 16:1 */
+  /* Reading prose. Mid-grey suits dark (white halates); on paper it read
+     faint, so long text sits near 10:1. */
+  --soft: #3b3e39; /* 9.9:1 */
+  --faint: #5c5f59; /* 5.9:1 — metadata only */
+  --rule: #cfcabb; /* 1.5:1 — enough to hold the section structure */
+  --accent: #3e6513; /* 6.2:1, a green rather than an olive */
+  /* Store links only. Darker than the accent as well as a different hue
+     (1.46:1 between them), or red-green colour-blind visitors see one colour. */
+  --bone: #6b330b; /* 9.1:1 */
+
+  /* Light-only: cards are solid paper with an edge and a shadow. */
+  --surface: #fdfcf9;
+  --edge: #c9c4b5;
+  --lift: 0 1px 2px rgb(40 38 30 / 0.06), 0 6px 18px -8px rgb(40 38 30 / 0.16);
 }
 
 /* The circular theme reveal (theme.ts). Scoped to data-theme-reveal so Astro's

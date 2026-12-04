@@ -166,6 +166,13 @@ import { site } from "@/data/site";
     .nf-copy {
       max-width: 32rem;
     }
+
+    /* No art on paper, so the copy moves onto the site's spine (the content
+       column every other page uses) rather than hugging the left with the
+       right half of the screen empty. */
+    :global([data-theme="light"]) .nf-copy {
+      margin-left: calc(var(--rail) + 2.5rem);
+    }
   }
 
   /* ---- copy ---- */
