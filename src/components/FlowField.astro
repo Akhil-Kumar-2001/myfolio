@@ -209,6 +209,10 @@
     into.set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
   }
 
+  /** Lets the page paint a frame between setup steps, so the hero entrance and
+      scramble keep moving while the backdrop builds. */
+  const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
+
   async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.innerWidth < 700;
@@ -219,6 +223,7 @@
     } catch {
       return; // Gradient fallback stays put.
     }
+    await nextTask();
 
     let renderer: WebGLRenderer;
     try {
@@ -231,6 +236,7 @@
     } catch {
       return; // No WebGL context — same fallback.
     }
+    await nextTask();
 
     // Soft smoke, so we can render well under 1:1 and let CSS scale it up.
     // Full-viewport coverage makes this the difference between warm and cool.
@@ -343,6 +349,17 @@
       cancelAnimationFrame(frame);
     }
 
+    // A first-ever compile of this shader blocked the page for ~0.7s on a laptop
+    // GPU. compileAsync hands it to the GPU process (KHR_parallel_shader_compile)
+    // and resolves when it's linked; where that's missing it compiles as before.
+    try {
+      await renderer.compileAsync(scene, camera);
+    } catch {
+      /* the first render below compiles it synchronously */
+    }
+    await nextTask();
+    applyPalette(); // The theme may have changed while it compiled.
+
     // Reduced motion gets one composed frame, never a loop.
     renderer.render(scene, camera);
     host.dataset.ready = "";
@@ -413,7 +430,9 @@
     teardown?.();
     mounted = canvas;
 
-    // Yield past first paint so the import never competes with content.
+    // Yield past first paint so the import never competes with content. Not any
+    // later: the backdrop belongs behind the entrance and scramble, and start()
+    // is split into small steps so building it doesn't stall them.
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(() => void start(host, canvas), { timeout: 1200 });
     } else {
