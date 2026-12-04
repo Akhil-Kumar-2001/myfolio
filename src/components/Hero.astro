@@ -79,6 +79,11 @@ const role = experience.find((r) => r.current);
     color: var(--soft);
   }
 
+  /* Paper's --soft is dark reading text, too close to the name to recede. */
+  :global([data-theme="light"]) .hey {
+    color: var(--faint);
+  }
+
   .who {
     color: var(--text);
   }
