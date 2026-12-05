@@ -37,10 +37,64 @@ const role = experience.find((r) => r.current);
   {/* A real link, not decoration — it gives keyboard users a jump past the
       hero, and Lenis handles the smooth scroll to it. */}
   <a class="cue" href="#about">
-    <span class="cue-label">Scroll</span>
-    <span class="cue-line" aria-hidden="true"></span>
+    <span class="cue-in">
+      <span class="cue-label">Scroll</span>
+      <span class="cue-line" aria-hidden="true"></span>
+    </span>
   </a>
 </section>
+
+<script>
+  // Only while it's useful: fades out once the visitor scrolls, and fades back
+  // in when they settle at the top again. The first arrival (3s) is CSS, so
+  // no-JS visitors still get it.
+  let stopCue: (() => void) | null = null;
+
+  function initCue() {
+    stopCue?.();
+    const cue = document.querySelector<HTMLElement>(".cue");
+    if (!cue) return;
+
+    // Measured once: innerHeight moves with the mobile URL bar mid-scroll.
+    const limit = window.innerHeight * 0.2;
+    let timer = 0;
+
+    const hide = () => {
+      cue.classList.add("is-gone");
+      // Out of the tab order and the accessibility tree, as well as out of sight.
+      cue.tabIndex = -1;
+      cue.setAttribute("aria-hidden", "true");
+      if (document.activeElement === cue) cue.blur();
+    };
+
+    const show = () => {
+      cue.classList.remove("is-gone");
+      cue.removeAttribute("tabindex");
+      cue.removeAttribute("aria-hidden");
+    };
+
+    // Back only once scrolling has stopped at the top, or it flickers while the
+    // visitor is still scrolling up past the line.
+    const onScroll = () => {
+      clearTimeout(timer);
+      if (window.scrollY > limit) hide();
+      else if (cue.classList.contains("is-gone")) timer = window.setTimeout(show, 1000);
+    };
+
+    // A reload partway down restores the scroll before this runs.
+    if (window.scrollY > limit) hide();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    stopCue = () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      stopCue = null;
+    };
+  }
+
+  document.addEventListener("astro:page-load", initCue);
+  document.addEventListener("astro:before-swap", () => stopCue?.());
+</script>
 
 <style>
   /* Owns the first screen alone. svh not vh: vh is the large viewport on mobile
@@ -123,17 +177,53 @@ const role = experience.find((r) => r.current);
 
   /* ---- scroll cue ---- */
 
-  /* Bottom-right of the hero, on the right edge of the readable column. */
+  /* Bottom-right of the hero, on the right edge of the readable column.
+     Arrives only if the visitor hasn't scrolled after 3s: the hero is busy on
+     load and most people scroll before then. The link is visibility: hidden
+     until then, so it takes no taps or focus; .cue-in does the fade in. */
   .cue {
     justify-self: end;
     display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
     padding-top: 2rem;
     text-decoration: none;
     color: var(--faint);
-    transition: color 0.25s ease;
+    animation: cue-unhide 0s 3s both;
+    transition:
+      color 0.25s ease,
+      opacity 0.4s ease;
+  }
+
+  .cue-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    animation: cue-arrive 0.8s ease 3s both;
+  }
+
+  /* Opacity only. Each layer animates its own property: Chrome skips the fade
+     if an animation on the same property is removed in the same change. */
+  .cue.is-gone {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cue.is-gone {
+      transition: none;
+    }
+  }
+
+  @keyframes cue-unhide {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes cue-arrive {
+    from {
+      opacity: 0;
+    }
   }
 
   .cue:hover {
